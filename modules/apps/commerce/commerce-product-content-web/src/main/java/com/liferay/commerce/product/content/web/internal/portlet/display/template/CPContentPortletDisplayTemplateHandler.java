@@ -5,10 +5,10 @@
 
 package com.liferay.commerce.product.content.web.internal.portlet.display.template;
 
+import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.web.internal.portlet.CPContentPortlet;
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.type.grouped.util.GroupedCPTypeHelper;
 import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
@@ -79,7 +79,7 @@ public class CPContentPortletDisplayTemplateHandler
 		templateVariableGroup.empty();
 
 		templateVariableGroup.addVariable(
-			"cp-catalog-entry", CPDefinition.class, "cpCatalogEntry");
+			"cp-catalog-entry", CPCatalogEntry.class, "cpCatalogEntry");
 		templateVariableGroup.addVariable(
 			"cp-content-helper", CPContentHelper.class, "cpContentHelper");
 		templateVariableGroup.addVariable(

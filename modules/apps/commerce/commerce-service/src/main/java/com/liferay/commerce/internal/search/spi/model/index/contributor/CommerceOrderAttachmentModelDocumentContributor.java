@@ -42,7 +42,7 @@ public class CommerceOrderAttachmentModelDocumentContributor
 			"commerceOrderId", commerceOrderAttachment.getCommerceOrderId());
 		document.addKeyword(
 			"externalReferenceCode",
-			commerceOrderAttachment.getExternalReferenceCode());
+			commerceOrderAttachment.getExternalReferenceCode(), true);
 		document.addNumber(
 			"fileEntryId", commerceOrderAttachment.getFileEntryId());
 		document.addNumberSortable(

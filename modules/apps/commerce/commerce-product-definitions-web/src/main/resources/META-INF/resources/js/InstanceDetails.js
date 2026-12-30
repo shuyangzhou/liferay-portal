@@ -154,11 +154,19 @@ function handleReplacements({initialLabel, initialValue, namespace}) {
 		`${namespace}discontinuedDate`
 	);
 
+	const discontinuedDateHiddenInputs = ['Day', 'Month', 'Year'].map((field) =>
+		document.getElementById(`${namespace}discontinuedDate${field}`)
+	);
+
 	const replacementAutocompleteWrapper = document.getElementById(
 		`${namespace}replacementAutocompleteWrapper`
 	);
 
 	discontinuedInput.addEventListener('change', (event) => {
+		discontinuedDateHiddenInputs.forEach((discontinuedDateHiddenInput) => {
+			discontinuedDateHiddenInput.disabled = !event.target.checked;
+		});
+
 		if (event.target.checked) {
 			discontinuedDateInput.disabled = false;
 			discontinuedDateInput.classList.remove('disabled');

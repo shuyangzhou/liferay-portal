@@ -48,8 +48,6 @@ page import="com.liferay.portal.kernel.util.WebKeys" %>
 
 <%@ page import="jakarta.portlet.PortletURL" %>
 
-<%@ page import="java.math.BigDecimal" %>
-
 <%@ page import="java.util.List" %><%@
 page import="java.util.Objects" %>
 

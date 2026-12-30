@@ -50,6 +50,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -61,6 +62,7 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -114,12 +116,10 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
-
 		try {
-			CPDefinition cpDefinition = _getCPDefinition(
-				actionRequest, cmd,
-				ParamUtil.getBoolean(actionRequest, "saveAsDraft"));
+			CPDefinition cpDefinition = _getCPDefinition(actionRequest);
+
+			String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
 				Callable<CPDefinition> cpDefinitionCallable =
@@ -367,8 +367,7 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 		_reindexCPDefinition(cpDefinitionId);
 	}
 
-	private CPDefinition _getCPDefinition(
-			ActionRequest actionRequest, String cmd, boolean saveAsDraft)
+	private CPDefinition _getCPDefinition(ActionRequest actionRequest)
 		throws PortalException {
 
 		long cpDefinitionId = ParamUtil.getLong(
@@ -378,18 +377,7 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			return null;
 		}
 
-		CPDefinition cpDefinition = _cpDefinitionService.getCPDefinition(
-			cpDefinitionId);
-
-		if ((cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) &&
-			saveAsDraft) {
-
-			return _cpDefinitionService.copyCPDefinition(
-				cpDefinitionId, cpDefinition.getGroupId(),
-				WorkflowConstants.STATUS_DRAFT);
-		}
-
-		return cpDefinition;
+		return _cpDefinitionService.getCPDefinition(cpDefinitionId);
 	}
 
 	private Map<String, String> _getQueryMap(
@@ -593,8 +581,10 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 
 		Date displayDate = cpDefinition.getDisplayDate();
 
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
 		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			displayDate.getTime());
+			displayDate.getTime(), user.getTimeZone());
 
 		int displayDateHour = displayCalendar.get(Calendar.HOUR);
 		int displayDateAmPm = displayCalendar.get(Calendar.AM_PM);
@@ -614,7 +604,7 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			Date expirationDate = cpDefinition.getExpirationDate();
 
 			Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-				expirationDate.getTime());
+				expirationDate.getTime(), user.getTimeZone());
 
 			expirationDateMonth = expirationCalendar.get(Calendar.MONTH);
 
@@ -993,10 +983,24 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 	@Reference
 	private Portal _portal;
 
+	@Reference
+	private UserLocalService _userLocalService;
+
 	private class CPDefinitionCallable implements Callable<CPDefinition> {
 
 		@Override
 		public CPDefinition call() throws Exception {
+			if ((_cpDefinition != null) &&
+				ParamUtil.getBoolean(_actionRequest, "saveAsDraft")) {
+
+				return _updateCPDefinition(
+					_actionRequest,
+					_cpDefinitionService.copyCPDefinition(
+						_cpDefinition.getCPDefinitionId(),
+						_cpDefinition.getGroupId(),
+						WorkflowConstants.STATUS_DRAFT));
+			}
+
 			return _updateCPDefinition(_actionRequest, _cpDefinition);
 		}
 

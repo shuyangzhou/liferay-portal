@@ -318,6 +318,7 @@ public interface CommerceShippingFixedOptionLocalService
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
 		CommerceShippingFixedOption commerceShippingFixedOption);
 
+	@Indexable(type = IndexableType.REINDEX)
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
 			long commerceShippingFixedOptionId, BigDecimal amount,
 			Map<Locale, String> descriptionMap, String key,
@@ -325,4 +326,4 @@ public interface CommerceShippingFixedOptionLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:485477485
+// LIFERAY-SERVICE-BUILDER-HASH:-895744079

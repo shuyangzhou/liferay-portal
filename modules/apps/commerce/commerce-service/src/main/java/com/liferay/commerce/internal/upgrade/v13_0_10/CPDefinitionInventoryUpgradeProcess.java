@@ -33,7 +33,7 @@ public class CPDefinitionInventoryUpgradeProcess extends UpgradeProcess {
 
 		String updateAllowedOrderQuantitiesSQL =
 			"update CPDefinitionInventory set allowedOrderQuantities = ? " +
-				"where CPDefinitionInventoryId = ?";
+				"where ctCollectionId = ? and CPDefinitionInventoryId = ?";
 
 		try (PreparedStatement preparedStatement =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
@@ -43,7 +43,7 @@ public class CPDefinitionInventoryUpgradeProcess extends UpgradeProcess {
 				ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
 
 			ResultSet resultSet = s.executeQuery(
-				"select distinct CPDefinitionInventoryId, " +
+				"select distinct ctCollectionId, CPDefinitionInventoryId, " +
 					"allowedOrderQuantities from CPDefinitionInventory")) {
 
 			while (resultSet.next()) {
@@ -80,7 +80,9 @@ public class CPDefinitionInventoryUpgradeProcess extends UpgradeProcess {
 				preparedStatement.setString(1, allowedOrderQuantities.trim());
 
 				preparedStatement.setLong(
-					2, resultSet.getLong("CPDefinitionInventoryId"));
+					2, resultSet.getLong("ctCollectionId"));
+				preparedStatement.setLong(
+					3, resultSet.getLong("CPDefinitionInventoryId"));
 
 				preparedStatement.execute();
 			}
