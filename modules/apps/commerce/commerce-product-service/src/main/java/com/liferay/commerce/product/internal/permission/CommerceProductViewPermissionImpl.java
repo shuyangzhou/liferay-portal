@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -82,7 +83,9 @@ public class CommerceProductViewPermissionImpl
 		CPDefinition cpDefinition = _cpDefinitionLocalService.getCPDefinition(
 			cpDefinitionId);
 
-		if (!_isGuestBrowsingEnabled(permissionChecker, cpDefinition)) {
+		if (!_isCompanyEnabled(permissionChecker, cpDefinition) ||
+			!_isGuestBrowsingEnabled(permissionChecker, cpDefinition)) {
+
 			return false;
 		}
 
@@ -104,7 +107,9 @@ public class CommerceProductViewPermissionImpl
 		CPDefinition cpDefinition = _cpDefinitionLocalService.getCPDefinition(
 			cpDefinitionId);
 
-		if (!_isChannelEnabled(groupId, cpDefinition)) {
+		if (!_isCompanyEnabled(permissionChecker, cpDefinition) ||
+			!_isChannelEnabled(groupId, cpDefinition)) {
+
 			return false;
 		}
 
@@ -176,6 +181,28 @@ public class CommerceProductViewPermissionImpl
 
 				return true;
 			}
+		}
+
+		return false;
+	}
+
+	private boolean _isCompanyEnabled(
+		PermissionChecker permissionChecker, CPDefinition cpDefinition) {
+
+		long companyId = 0;
+
+		if (permissionChecker == null) {
+			companyId = CompanyThreadLocal.getCompanyId();
+		}
+		else if (permissionChecker.isOmniadmin()) {
+			return true;
+		}
+		else {
+			companyId = permissionChecker.getCompanyId();
+		}
+
+		if (cpDefinition.getCompanyId() == companyId) {
+			return true;
 		}
 
 		return false;
