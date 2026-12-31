@@ -90,6 +90,13 @@ public class CommerceChannelAccountEntryRelModelResourcePermission
 				getCommerceChannelAccountEntryRel(
 					commerceChannelAccountEntryRelId);
 
+		if ((commerceChannelAccountEntryRel.getCompanyId() !=
+				permissionChecker.getCompanyId()) &&
+			!permissionChecker.isOmniadmin()) {
+
+			return false;
+		}
+
 		if (permissionChecker.isCompanyAdmin(
 				commerceChannelAccountEntryRel.getCompanyId()) ||
 			permissionChecker.isOmniadmin()) {

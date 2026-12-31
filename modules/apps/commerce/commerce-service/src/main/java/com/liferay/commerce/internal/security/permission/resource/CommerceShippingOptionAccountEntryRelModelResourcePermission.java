@@ -94,6 +94,13 @@ public class CommerceShippingOptionAccountEntryRelModelResourcePermission
 					getCommerceShippingOptionAccountEntryRel(
 						commerceShippingOptionAccountEntryRelId);
 
+		if ((commerceShippingOptionAccountEntryRel.getCompanyId() !=
+				permissionChecker.getCompanyId()) &&
+			!permissionChecker.isOmniadmin()) {
+
+			return false;
+		}
+
 		if (permissionChecker.isCompanyAdmin(
 				commerceShippingOptionAccountEntryRel.getCompanyId()) ||
 			permissionChecker.isOmniadmin()) {
