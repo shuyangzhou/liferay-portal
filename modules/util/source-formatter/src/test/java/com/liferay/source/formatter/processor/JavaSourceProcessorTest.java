@@ -681,6 +681,18 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testGroupIdConstant() throws Exception {
+		test("groupidconstant/GroupIdConstantExpression.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"groupidconstant/GroupIdConstantParameter.testjava"
+			).addDependentFileName(
+				"groupidconstant/portal-impl/src/com/liferay/portal/util" +
+					"/GroupIdConstantUtil.testjava"
+			));
+	}
+
+	@Test
 	public void testIfClauseIncorrectLineBreaks() throws Exception {
 		test("IfClauseIncorrectLineBreaks.testjava");
 	}

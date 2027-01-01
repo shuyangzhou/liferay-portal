@@ -79,6 +79,23 @@ public class JSPSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testGroupIdConstant() throws Exception {
+		test(
+			"groupidconstant/GroupIdConstantMissingImport.testjsp",
+			"Import \"GroupConstants\" and use \"GroupConstants." +
+				"DEFAULT_PARENT_GROUP_ID\" instead of \"CompanyConstants." +
+					"SYSTEM\" for a group ID",
+			14);
+		test(
+			SourceProcessorTestParameters.create(
+				"groupidconstant/GroupIdConstant.testjsp"
+			).addDependentFileName(
+				"groupidconstant/portal-impl/src/com/liferay/portal/util" +
+					"/GroupIdConstantUtil.testjava"
+			));
+	}
+
+	@Test
 	public void testIncorrectEmptyLine() throws Exception {
 		test("IncorrectEmptyLine.testjsp");
 	}

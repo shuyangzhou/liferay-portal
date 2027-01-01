@@ -1,0 +1,21 @@
+<%--
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+--%>
+
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+
+<%@ page import="com.liferay.portal.kernel.model.CompanyConstants" %><%@
+page import="com.liferay.portal.kernel.model.GroupConstants" %><%@
+page import="com.liferay.portal.kernel.util.ParamUtil" %><%@
+page import="com.liferay.portal.util.GroupIdConstantUtil" %>
+
+<%
+long groupId = ParamUtil.getLong(request, "groupId");
+%>
+
+<c:if test="<%= (groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) && (company.getCompanyId() != CompanyConstants.SYSTEM) %>">
+	<%= GroupIdConstantUtil.getCount(GroupConstants.DEFAULT_PARENT_GROUP_ID) %>
+</c:if>

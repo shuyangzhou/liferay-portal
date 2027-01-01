@@ -1,0 +1,67 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.groupidconstant;
+
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.util.GroupIdConstantUtil;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class GroupIdConstantParameter {
+
+	public void run(GroupIdConstantUtil groupIdConstantUtil, long userId) {
+		_run(CompanyConstants.SYSTEM, CompanyConstants.SYSTEM);
+
+		Scope scope = new Scope(
+			CompanyConstants.SYSTEM, CompanyConstants.SYSTEM);
+
+		scope.setCompanyId(CompanyConstants.SYSTEM);
+		scope.setGroupId(CompanyConstants.SYSTEM);
+
+		groupIdConstantUtil.addGroup(CompanyConstants.SYSTEM);
+
+		GroupIdConstantUtil.check(CompanyConstants.SYSTEM, userId);
+		GroupIdConstantUtil.deleteFile(CompanyConstants.SYSTEM, "file");
+		GroupIdConstantUtil.getCount(CompanyConstants.SYSTEM);
+		GroupIdConstantUtil.getUser(
+			CompanyConstants.SYSTEM, CompanyConstants.SYSTEM, userId);
+		GroupIdConstantUtil.missing(CompanyConstants.SYSTEM);
+	}
+
+	public class Scope {
+
+		public Scope(long companyId, long groupId) {
+			_companyId = companyId;
+			_groupId = groupId;
+		}
+
+		public long getCompanyId() {
+			return _companyId;
+		}
+
+		public long getGroupId() {
+			return _groupId;
+		}
+
+		public void setCompanyId(long companyId) {
+			_companyId = companyId;
+		}
+
+		public void setGroupId(long groupId) {
+			_groupId = groupId;
+		}
+
+		private long _companyId;
+		private long _groupId;
+
+	}
+
+	private void _run(long companyId, long groupId) {
+		System.out.println(companyId + groupId);
+	}
+
+}

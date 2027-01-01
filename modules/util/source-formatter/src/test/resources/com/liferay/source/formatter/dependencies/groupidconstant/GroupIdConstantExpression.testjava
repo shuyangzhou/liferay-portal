@@ -1,0 +1,72 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.groupidconstant;
+
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.util.ArrayUtil;
+
+import org.junit.Assert;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class GroupIdConstantExpression {
+
+	public long[] getCompanyIds(long companyId, long[] companyIds) {
+		if (ArrayUtil.contains(companyIds, CompanyConstants.SYSTEM)) {
+			return companyIds;
+		}
+
+		return new long[] {companyId, CompanyConstants.SYSTEM};
+	}
+
+	public long[] getGroupIds(long companyGroupId, long[] groupIds) {
+		if (ArrayUtil.contains(groupIds, CompanyConstants.SYSTEM)) {
+			return new long[] {companyGroupId, CompanyConstants.SYSTEM};
+		}
+
+		return ArrayUtil.append(groupIds, CompanyConstants.SYSTEM);
+	}
+
+	public boolean isSystem(long companyId, Group group) {
+		if ((companyId == CompanyConstants.SYSTEM) ||
+			(group.getGroupId() == CompanyConstants.SYSTEM) ||
+			(CompanyConstants.SYSTEM != group.getParentGroupId())) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	public void testSystem(Group group) {
+		Assert.assertEquals(CompanyConstants.SYSTEM, group.getCompanyId());
+		Assert.assertEquals(CompanyConstants.SYSTEM, group.getGroupId());
+	}
+
+	public JSONObject toJSONObject() {
+		_companyId = CompanyConstants.SYSTEM;
+		_groupId = CompanyConstants.SYSTEM;
+
+		return JSONUtil.put(
+			"companyId", CompanyConstants.SYSTEM
+		).put(
+			"groupId", CompanyConstants.SYSTEM
+		).put(
+			"name", StringPool.BLANK + CompanyConstants.SYSTEM
+		).put(
+			"scopeGroupId", CompanyConstants.SYSTEM
+		);
+	}
+
+	private long _companyId;
+	private long _groupId;
+
+}
