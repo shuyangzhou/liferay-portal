@@ -68,6 +68,7 @@ FilterStringWhitespaceCheck | [Bug Prevention](bug_prevention_checks.md#bug-prev
 FullyQualifiedNameCheck | [Miscellaneous](miscellaneous_checks.md#miscellaneous-checks) | Finds cases where a Fully Qualified Name is used instead of importing a class. |
 [GenericTypeCheck](check/generic_type_check.md#generictypecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that generics are always specified to provide compile-time checking and removing the risk of `ClassCastException` during runtime. |
 [GetterUtilCheck](check/getter_util_check.md#getterutilcheck) | [Styling](styling_checks.md#styling-checks) | Finds cases where the default value is passed to `GetterUtil.get*` or `ParamUtil.get*`. |
+[GroupIdConstantCheck](check/group_id_constant_check.md#groupidconstantcheck) | [Styling](styling_checks.md#styling-checks) | Finds `CompanyConstants.SYSTEM` used for a group ID and replaces it with `GroupConstants.DEFAULT_PARENT_GROUP_ID`. |
 [IfStatementCheck](check/if_statement_check.md#ifstatementcheck) | [Styling](styling_checks.md#styling-checks) | Finds empty if-statements and consecutive if-statements with identical bodies. |
 IllegalImportsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds cases of incorrect use of certain classes. |
 InnerExceptionClassCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that classes that should have either public constructors or inner classes. |

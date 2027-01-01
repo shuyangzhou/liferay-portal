@@ -61,6 +61,7 @@ GradleStylingCheck | .gradle | Applies rules to enforce consistency in code styl
 [GradleTaskCreationCheck](check/gradle_task_creation_check.md#gradletaskcreationcheck) | .gradle | Checks that a task is declared on a separate line before the closure. |
 GradleWhitespaceCheck | .gradle | Finds missing and unnecessary whitespace. |
 GroovyImportsCheck | .groovy | Sorts and groups imports in `.groovy` files. |
+[GroupIdConstantCheck](check/group_id_constant_check.md#groupidconstantcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds `CompanyConstants.SYSTEM` used for a group ID and replaces it with `GroupConstants.DEFAULT_PARENT_GROUP_ID`. |
 HTMLEmptyLinesCheck | .html or .path | Finds missing and unnecessary empty lines. |
 HTMLWhitespaceCheck | .html or .path | Finds missing and unnecessary whitespace in `.html` files. |
 [IfStatementCheck](check/if_statement_check.md#ifstatementcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds empty if-statements and consecutive if-statements with identical bodies. |
