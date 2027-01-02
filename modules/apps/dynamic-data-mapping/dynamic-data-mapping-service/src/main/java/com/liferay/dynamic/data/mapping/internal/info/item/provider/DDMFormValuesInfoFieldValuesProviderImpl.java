@@ -271,7 +271,7 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 				}
 
 				return DateUtil.parseDate(
-					"yyyy-MM-dd hh:mm", valueString, locale);
+					"yyyy-MM-dd HH:mm", valueString, locale);
 			}
 
 			if (Objects.equals(

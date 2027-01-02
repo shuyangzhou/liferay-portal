@@ -1141,7 +1141,7 @@ public class StagingImpl implements Staging {
 				 (exportImportConfiguration.getType() ==
 					 ExportImportConfigurationConstants.
 						 TYPE_PUBLISH_PORTLET_LOCAL) ||
-				 (exportImportConfiguration.getType() !=
+				 (exportImportConfiguration.getType() ==
 					 ExportImportConfigurationConstants.
 						 TYPE_PUBLISH_PORTLET_REMOTE))) {
 
@@ -1378,7 +1378,7 @@ public class StagingImpl implements Staging {
 				 (exportImportConfiguration.getType() ==
 					 ExportImportConfigurationConstants.
 						 TYPE_PUBLISH_PORTLET_LOCAL) ||
-				 (exportImportConfiguration.getType() !=
+				 (exportImportConfiguration.getType() ==
 					 ExportImportConfigurationConstants.
 						 TYPE_PUBLISH_PORTLET_REMOTE))) {
 
